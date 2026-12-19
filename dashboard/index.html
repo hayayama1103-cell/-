@@ -86,8 +86,10 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 
 <section class="band"><div class="wrap grid2">
   <div class="panel">
-    <h2>日報</h2>
-    <p class="empty" id="daily">まだ報告がありません。右の型をコピーして司令塔セッションに送ると、ここに売上と伸びた投稿、止まった一文の分析が並びます。</p>
+    <h2>日報の部屋</h2>
+    <div class="rows" id="drooms"></div>
+    <h2 style="margin-top:28px">日報</h2>
+    <p class="empty" id="daily">まだ報告がありません。アカウントごとの日報の部屋に型を埋めて送ると、各部屋の要約が司令塔に届き、ここに売上と伸びた投稿、止まった一文の分析が並びます。</p>
   </div>
   <div class="panel">
     <h2>日報の型</h2>
@@ -105,7 +107,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
   <h2>使い方（スマホのClaudeアプリから）</h2>
   <div class="how">
     <div><b>見る</b><span>このページを開くだけ。朝と夜に自動で最新化されます。</span></div>
-    <div><b>報告する</b><span>司令塔セッションに日報を送る。分析と明日の指示案が返ります。</span></div>
+    <div><b>報告する</b><span>アカウントごとの日報の部屋に日報を送る。分析と明日の指示案が返り、要約は司令塔に集まります。</span></div>
     <div><b>指示を出す</b><span>「ことはに◯◯と伝えて」と書く。下書きを見せてから送ります。</span></div>
     <div><b>今すぐ更新</b><span>「司令塔を更新して」と送る。</span></div>
   </div>
@@ -139,6 +141,12 @@ const T=[
  {h:'雨音の既存86本を新しい3軸でチェック',d:'反映はしたが既存投稿への当てはめが未実施。今週中で可。'},
  {h:'セッションを整理する',d:'マザーまなこが2つあり、旧部屋（雨音・ナギサ・パンダ）と新7部屋の役割が重なっている。どれを残すか決めると指示がぶれない。'}
 ];
+const D=[
+ {t:'📊 マザーまなこ｜日報の部屋',n:'事務所全体の日報',id:'session_01RmcaFZztssZnjrXjYg2Yob'},
+ {t:'📊 雨音｜日報の部屋',n:'Threads占い・4,980→14,800→49,800',id:'session_01RmcaFZkYvpxhWyL9ejww4E'},
+ {t:'📊 ナミエ｜日報の部屋',n:'Threads・公式LINE',id:'session_01RmcaFYh92Gqw2V7hHZBzNM'},
+ {t:'📊 シロ｜日報の部屋',n:'最初の日報で売り物と媒体を確認',id:'session_01RmcaFamZUmvQ1rN2t3AUVe'}
+];
 const C={r:'var(--red)',y:'var(--yel)',g:'var(--gry)',w:'var(--grn)'};
 const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const top=S.filter(x=>x.s==='r'||x.s==='y');
@@ -146,6 +154,7 @@ document.getElementById('nwait').textContent=S.filter(x=>x.s==='r').length;
 document.getElementById('wait').innerHTML=top.map(x=>`<a class="w ${x.s==='y'?'y':''}" href="${U+e(x.id)}"><h3>${e(x.t)}</h3><p>${e(x.n)}</p><small>${x.s==='y'?'確認待ち':'返事待ち'}・${e(x.u)}</small></a>`).join('');
 document.getElementById('todo').innerHTML=T.map(x=>`<li class="${x.hi?'':'mid'}"><div><b>${e(x.h)}</b><span>${e(x.d)}</span></div></li>`).join('');
 document.getElementById('rows').innerHTML=S.map(x=>`<a href="${U+e(x.id)}"><i class="dot" style="background:${C[x.s]}"></i><div><b>${e(x.t)}</b><p>${e(x.n)}</p></div><time>${e(x.u)}</time></a>`).join('');
+document.getElementById('drooms').innerHTML=D.map(x=>`<a href="${U+e(x.id)}"><i class="dot" style="background:var(--grn)"></i><div><b>${e(x.t)}</b><p>${e(x.n)}</p></div><time>開く</time></a>`).join('');
 document.getElementById('copy').addEventListener('click',async ev=>{try{await navigator.clipboard.writeText(document.getElementById('tpl').textContent);ev.target.textContent='コピーしました'}catch(_){ev.target.textContent='長押しで選択してコピーしてください'}});
 }
 </script>
