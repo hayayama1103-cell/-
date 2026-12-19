@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>まなこ司令塔</title>
+<meta name="claude:search" content="複数のClaude Codeセッションの進捗を一画面で見る司令塔ボード。あなたの返事待ちで止まっているセッションを先頭に、確認待ち・待機中を色分けして並べ、今日やることの提案と日報の記録欄を載せる。夜空色のステータスボード、カンバン風の一覧。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Shippori+Mincho:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f3ee,#17122a);--ink:light-dark(#21183a,#efe9fb);--sub:light-dark(#625a78,#b6acd0);
+--card:light-dark(#ffffff,#221a3b);--line:light-dark(#e4dcd2,#342a54);
+--hero:light-dark(#21183a,#0f0b1f);--heroink:#f4effc;
+--red:#ff5a5f;--yel:#f2b632;--grn:#4fbf8b;--gry:light-dark(#9a93ab,#6e6588)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Shippori Mincho",serif;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:16px}
+.hero{background:var(--hero);color:var(--heroink)}
+.hero .meta{color:#b9afd6;font-size:14px;margin:8px 0 24px}
+.big{display:flex;align-items:baseline;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.big b{font-size:clamp(64px,12vw,120px);line-height:1;color:var(--red);font-family:"Shippori Mincho",serif}
+.big span{font-size:20px}
+.wait{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.w{display:block;background:#2a2148;border-left:6px solid var(--red);border-radius:12px;padding:16px 18px;color:inherit;text-decoration:none}
+.w:hover,.w:focus-visible{background:#352a5a;outline:2px solid var(--red);outline-offset:2px}
+.w h3{margin:0 0 6px;font-size:18px}
+.w p{margin:0;font-size:15px;color:#ddd5f2}
+.w small{display:block;margin-top:10px;color:#a79dc6;font-size:13px}
+.w.y{border-left-color:var(--yel)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--sub);margin-bottom:14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,3vw,40px)}
+ol.todo{margin:0;padding:0;list-style:none;counter-reset:t}
+ol.todo li{counter-increment:t;display:grid;grid-template-columns:36px 1fr;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+ol.todo li::before{content:counter(t);width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700}
+ol.todo li.mid::before{background:var(--yel);color:#21183a}
+ol.todo b{display:block}
+ol.todo span{color:var(--sub);font-size:15px}
+.rows a{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.rows a:hover,.rows a:focus-visible{background:var(--card);outline:none}
+.rows .dot{margin-top:7px}
+.rows p{margin:2px 0 0;font-size:14px;color:var(--sub)}
+.rows time{font-size:13px;color:var(--sub);white-space:nowrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px)}
+.empty{font-size:15px;color:var(--sub)}
+pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14px;line-height:1.6;white-space:pre-wrap}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.how div{border-top:3px solid var(--ink);padding-top:10px}
+.how b{display:block;margin-bottom:4px}
+.how span{color:var(--sub);font-size:15px}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <h1>まなこ司令塔</h1>
+  <p class="meta" id="stamp">最終更新 2026年12月20日 0:30（日本時間）・全16セッション</p>
+  <div class="big"><b id="nwait">3</b><span>件があなたの返事待ちで止まっています</span></div>
+  <div class="wait" id="wait"></div>
+</div></header>
+
+<section class="band"><div class="wrap grid2">
+  <div>
+    <h2>今日やると効くこと</h2>
+    <ol class="todo" id="todo"></ol>
+  </div>
+  <div>
+    <h2>全セッション</h2>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--red)"></i>返事待ち</span>
+      <span><i class="dot" style="background:var(--yel)"></i>確認待ち</span>
+      <span><i class="dot" style="background:var(--grn)"></i>作業中</span>
+      <span><i class="dot" style="background:var(--gry)"></i>待機中</span>
+    </div>
+    <div class="rows" id="rows"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+  <div class="panel">
+    <h2>日報</h2>
+    <p class="empty" id="daily">まだ報告がありません。右の型をコピーして司令塔セッションに送ると、ここに売上と伸びた投稿、止まった一文の分析が並びます。</p>
+  </div>
+  <div class="panel">
+    <h2>日報の型</h2>
+    <pre id="tpl">日報
+売上：無料◯件／有料◯件（4,980×◯・14,800×◯・49,800×◯）＝◯円
+伸びた投稿：冒頭「…」閲覧◯／いいね◯（理想◯）
+伸びなかった投稿：冒頭「…」閲覧◯
+止まったと思う一文：「…」
+なぜ：…</pre>
+    <button type="button" id="copy">型をコピー</button>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>使い方（スマホのClaudeアプリから）</h2>
+  <div class="how">
+    <div><b>見る</b><span>このページを開くだけ。朝と夜に自動で最新化されます。</span></div>
+    <div><b>報告する</b><span>司令塔セッションに日報を送る。分析と明日の指示案が返ります。</span></div>
+    <div><b>指示を出す</b><span>「ことはに◯◯と伝えて」と書く。下書きを見せてから送ります。</span></div>
+    <div><b>今すぐ更新</b><span>「司令塔を更新して」と送る。</span></div>
+  </div>
+</div></section>
+
+<script>
+{
+const U='https://claude.ai/code/';
+const S=[
+ {t:'🔍 しらべの部屋｜リサーチ社員',s:'r',n:'URLかスクショを集めてほしい',u:'12/19 10:27',id:'session_01RmcaFbEyk7qmtMTh7viBTv'},
+ {t:'X投稿分析とコンテンツ戦略',s:'r',n:'競合5アカウント（なびちゃん・セク美・さあさ姉・バキ菜・沼ちゃん）の投稿スクショを送る',u:'12/2 0:36',id:'session_01RmcaFY575qBBTJTGsJqLCj'},
+ {t:'Threads アカウント分析・リサーチ・提案',s:'r',n:'Threads APIの長期アクセストークンを設定し、config/account.yaml にアカウント名を入力',u:'11/29 23:08',id:'session_01RmcaFYxkcnyD8kAwEQkBvz'},
+ {t:'ナギサ',s:'y',n:'作業が終わって確認待ち',u:'12/19 6:51',id:'session_01RmcaFbGEtfCW7AEpRej2dL'},
+ {t:'📝 ことはの部屋｜投稿社員',s:'g',n:'Threadsにログインして投稿を10〜20本集める方法を案内済み',u:'12/19 10:30',id:'session_01RmcaFahTRf9ysUS8vtKYhW'},
+ {t:'💬 こだまの部屋｜コメント対応社員',s:'g',n:'コメントの貼り付け待ち',u:'12/17 1:33',id:'session_01RmcaFYKyY963NtYJqgMQjg'},
+ {t:'💌 ふみの部屋｜DM対応社員',s:'g',n:'DMの貼り付け待ち',u:'12/17 1:33',id:'session_01RmcaFb2QhWEwN1VzGHDFFJ'},
+ {t:'🦋 あげはの部屋｜アップ社員',s:'g',n:'原稿チェック・A/B比較・予約表更新の依頼待ち',u:'12/17 1:33',id:'session_01RmcaFYoYESeg1MgaJEDJ2g'},
+ {t:'⭐ ほしなの部屋｜有料鑑定社員',s:'g',n:'本鑑定・告知文の依頼待ち',u:'12/17 1:33',id:'session_01RmcaFYRzweLPjyzDMt51xW'},
+ {t:'🌙 つきよの部屋｜無料鑑定社員',s:'g',n:'鑑定文の依頼待ち',u:'12/17 1:33',id:'session_01RmcaFXurTaRaMqCkaVEyjL'},
+ {t:'マザーまなこ（12/16）',s:'g',n:'7部屋のリンク集を作成済み',u:'12/17 1:36',id:'session_01RmcaFYSibfWVBkQHVcNUdN'},
+ {t:'雨音',s:'g',n:'3軸を反映済み。既存86本の軸チェックは未実施',u:'11/30 0:29',id:'session_01RmcaFakUzJiNa3Re9VRtu6'},
+ {t:'占い師プロンプト リライト',s:'g',n:'無料鑑定3通目と有料案内を作成済み',u:'11/30 1:06',id:'session_01RmcaFWwKFDrJWiChSmMxQP'},
+ {t:'パンダ',s:'g',n:'「同じ形で10個リライト」の手順を登録済み',u:'11/30 0:27',id:'session_01RmcaFaztfoHKwDZ7jGUFiL'},
+ {t:'マザーまなこ（11/29）',s:'g',n:'有料noteのテーマ案と投稿3本を作成済み',u:'11/29 23:49',id:'session_01RmcaFXCX3mC8FCQh6v3oJD'}
+];
+const T=[
+ {h:'Threads APIのトークンを設定する',d:'数字の取得が自動になり、毎日の日報で手入力が減る。止まっている分析・リサーチ・投稿案の3つの定期タスクも動き出す。',hi:1},
+ {h:'投稿スクショを10〜20枚、まとめて1回で送る',d:'しらべ・ことは・X分析の3部屋が同じ材料を待っている。司令塔に送れば3部屋に振り分けます。',hi:1},
+ {h:'ナギサの成果物を確認する',d:'作業が終わって確認待ちのまま。',hi:1},
+ {h:'今日の日報を送る',d:'売上と、伸びた投稿・止まった一文。下の型をそのまま使えます。',hi:1},
+ {h:'雨音の既存86本を新しい3軸でチェック',d:'反映はしたが既存投稿への当てはめが未実施。今週中で可。'},
+ {h:'セッションを整理する',d:'マザーまなこが2つあり、旧部屋（雨音・ナギサ・パンダ）と新7部屋の役割が重なっている。どれを残すか決めると指示がぶれない。'}
+];
+const C={r:'var(--red)',y:'var(--yel)',g:'var(--gry)',w:'var(--grn)'};
+const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const top=S.filter(x=>x.s==='r'||x.s==='y');
+document.getElementById('nwait').textContent=S.filter(x=>x.s==='r').length;
+document.getElementById('wait').innerHTML=top.map(x=>`<a class="w ${x.s==='y'?'y':''}" href="${U+e(x.id)}"><h3>${e(x.t)}</h3><p>${e(x.n)}</p><small>${x.s==='y'?'確認待ち':'返事待ち'}・${e(x.u)}</small></a>`).join('');
+document.getElementById('todo').innerHTML=T.map(x=>`<li class="${x.hi?'':'mid'}"><div><b>${e(x.h)}</b><span>${e(x.d)}</span></div></li>`).join('');
+document.getElementById('rows').innerHTML=S.map(x=>`<a href="${U+e(x.id)}"><i class="dot" style="background:${C[x.s]}"></i><div><b>${e(x.t)}</b><p>${e(x.n)}</p></div><time>${e(x.u)}</time></a>`).join('');
+document.getElementById('copy').addEventListener('click',async ev=>{try{await navigator.clipboard.writeText(document.getElementById('tpl').textContent);ev.target.textContent='コピーしました'}catch(_){ev.target.textContent='長押しで選択してコピーしてください'}});
+}
+</script>
+</body>
+</html>
