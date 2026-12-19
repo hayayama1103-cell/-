@@ -62,7 +62,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <body>
 <header class="band hero"><div class="wrap">
   <h1>まなこ司令塔</h1>
-  <p class="meta" id="stamp">最終更新 2026年12月20日 0:30（日本時間）・全19セッション</p>
+  <p class="meta" id="stamp">最終更新 2026年12月20日 8:53（日本時間）・全19セッション</p>
   <div class="big"><b id="nwait">3</b><span>件があなたの返事待ちで止まっています</span></div>
   <div class="wait" id="wait"></div>
 </div></header>
@@ -135,7 +135,7 @@ const S=[
 const T=[
  {h:'Threads APIのトークンを設定する',d:'数字の取得が自動になり、毎日の日報で手入力が減る。止まっている分析・リサーチ・投稿案の3つの定期タスクも動き出す。',hi:1},
  {h:'投稿スクショを10〜20枚、まとめて1回で送る',d:'しらべ・ことは・X分析の3部屋が同じ材料を待っている。司令塔に送れば3部屋に振り分けます。',hi:1},
- {h:'今日の日報を送る',d:'売上と、伸びた投稿・止まった一文。下の型をそのまま使えます。',hi:1},
+ {h:'4つの日報の部屋に、今日の日報を送る',d:'マザーまなこ・雨音・ナミエ・シロの部屋がそれぞれ日報待ち。シロの部屋には媒体と有料鑑定の価格帯も一言添える。',hi:1},
  {h:'雨音の既存86本を新しい3軸でチェック',d:'反映はしたが既存投稿への当てはめが未実施。今週中で可。'},
  {h:'セッションを整理する',d:'マザーまなこが2つあり、旧部屋（雨音・パンダ）と新7部屋の役割が重なっている。どれを残すか決めると指示がぶれない。'}
 ];
@@ -152,7 +152,7 @@ document.getElementById('nwait').textContent=S.filter(x=>x.s==='r').length;
 document.getElementById('wait').innerHTML=top.map(x=>`<a class="w ${x.s==='y'?'y':''}" href="${U+e(x.id)}"><h3>${e(x.t)}</h3><p>${e(x.n)}</p><small>${x.s==='y'?'確認待ち':'返事待ち'}・${e(x.u)}</small></a>`).join('');
 document.getElementById('todo').innerHTML=T.map(x=>`<li class="${x.hi?'':'mid'}"><div><b>${e(x.h)}</b><span>${e(x.d)}</span></div></li>`).join('');
 document.getElementById('rows').innerHTML=S.map(x=>`<a href="${U+e(x.id)}"><i class="dot" style="background:${C[x.s]}"></i><div><b>${e(x.t)}</b><p>${e(x.n)}</p></div><time>${e(x.u)}</time></a>`).join('');
-document.getElementById('drooms').innerHTML=D.map(x=>`<a href="${U+e(x.id)}"><i class="dot" style="background:var(--grn)"></i><div><b>${e(x.t)}</b><p>${e(x.n)}</p></div><time>開く</time></a>`).join('');
+document.getElementById('drooms').innerHTML=D.map(x=>`<a href="${U+e(x.id)}"><i class="dot" style="background:var(--grn)"></i><div><b>${e(x.t)}</b><p>${e(x.n)}</p></div><time>日報待ち</time></a>`).join('');
 document.getElementById('copy').addEventListener('click',async ev=>{try{await navigator.clipboard.writeText(document.getElementById('tpl').textContent);ev.target.textContent='コピーしました'}catch(_){ev.target.textContent='長押しで選択してコピーしてください'}});
 }
 </script>
